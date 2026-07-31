@@ -1,0 +1,174 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "123123213weqw/moonbit_jwt"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn base64url_decode(String) -> Bytes?
+
+pub fn base64url_encode(Bytes) -> String
+
+pub fn base64url_encode_str(String) -> String
+
+pub let claim_aud : String
+
+pub let claim_exp : String
+
+pub let claim_iat : String
+
+pub let claim_iss : String
+
+pub let claim_jti : String
+
+pub let claim_nbf : String
+
+pub let claim_sub : String
+
+pub fn decode(String) -> Result[DecodedToken, JwtError]
+
+pub fn decode_claims(String) -> Result[Json, JwtError]
+
+pub fn hmac_sha256(Bytes, Bytes) -> Bytes
+
+pub fn hmac_sha384(Bytes, Bytes) -> Bytes
+
+pub fn hmac_sha512(Bytes, Bytes) -> Bytes
+
+pub fn is_expired(String, Int, Int) -> Bool
+
+pub fn sha256(Bytes) -> Bytes
+
+pub fn sha256_hex(String) -> String
+
+pub fn sha384(Bytes) -> Bytes
+
+pub fn sha384_hex(String) -> String
+
+pub fn sha512(Bytes) -> Bytes
+
+pub fn sha512_hex(String) -> String
+
+pub fn sign(Algorithm, String, String, Bytes) -> String
+
+pub fn sign_hs256(JwtHeader, String, Bytes) -> String
+
+pub fn sign_hs384(JwtHeader, String, Bytes) -> String
+
+pub fn sign_hs512(JwtHeader, String, Bytes) -> String
+
+pub fn sign_with_alg(Algorithm, String, String, Bytes) -> String
+
+pub fn validate(String, Bytes, ValidationOptions) -> Result[Json, JwtError]
+
+pub fn validate_with_expiry(String, Bytes, Int) -> Result[Json, JwtError]
+
+pub fn verify(String, Bytes) -> Result[Unit, JwtError]
+
+pub fn verify_with_alg(String, Bytes) -> Result[Algorithm, JwtError]
+
+// Errors
+
+// Types and methods
+pub(all) enum Algorithm {
+  HS256
+  HS384
+  HS512
+} derive(Eq, @debug.Debug)
+pub fn Algorithm::to_str(Self) -> String
+
+pub(all) struct ClaimsBuilder {
+  mut claims : Map[String, Json]
+}
+pub fn ClaimsBuilder::audience(Self, String) -> Self
+pub fn ClaimsBuilder::contains(Self, String) -> Bool
+pub fn ClaimsBuilder::expires_at(Self, Int) -> Self
+pub fn ClaimsBuilder::get(Self, String) -> Json?
+pub fn ClaimsBuilder::issued_at(Self, Int) -> Self
+pub fn ClaimsBuilder::issuer(Self, String) -> Self
+pub fn ClaimsBuilder::jwt_id(Self, String) -> Self
+pub fn ClaimsBuilder::new() -> Self
+pub fn ClaimsBuilder::not_before(Self, Int) -> Self
+pub fn ClaimsBuilder::remove(Self, String) -> Self
+pub fn ClaimsBuilder::set(Self, String, Json) -> Self
+pub fn ClaimsBuilder::set_bool(Self, String, Bool) -> Self
+pub fn ClaimsBuilder::set_int(Self, String, Int) -> Self
+pub fn ClaimsBuilder::set_string(Self, String, String) -> Self
+pub fn ClaimsBuilder::subject(Self, String) -> Self
+pub fn ClaimsBuilder::to_json(Self) -> Json
+pub fn ClaimsBuilder::to_json_string(Self) -> String
+
+pub(all) struct DecodedToken {
+  header : Json
+  claims : Json
+  signature : Bytes
+  raw_header : String
+  raw_claims : String
+  raw_signature : String
+}
+pub fn DecodedToken::algorithm(Self) -> Result[Algorithm, JwtError]
+pub fn DecodedToken::get_numeric_claim(Self, String) -> Int?
+pub fn DecodedToken::get_string_claim(Self, String) -> String?
+pub fn DecodedToken::key_id(Self) -> String?
+pub fn DecodedToken::token_type(Self) -> String?
+
+pub(all) enum JwtError {
+  InvalidToken(String)
+  InvalidSignature
+  InvalidAlgorithm(String)
+  InvalidHeader(String)
+  InvalidClaims(String)
+  TokenExpired
+} derive(Eq, @debug.Debug)
+
+pub(all) struct JwtHeader {
+  mut alg : Algorithm
+  typ : String
+  kid : String?
+} derive(Eq, @debug.Debug)
+pub fn JwtHeader::hs256() -> Self
+pub fn JwtHeader::hs384() -> Self
+pub fn JwtHeader::hs512() -> Self
+
+pub(all) struct Sha256 {
+  mut h : Array[UInt]
+  mut buffer : Array[Byte]
+  mut total_len : UInt64
+}
+pub fn Sha256::finalize(Self) -> Bytes
+pub fn Sha256::new() -> Self
+pub fn Sha256::write(Self, Bytes) -> Unit
+
+pub(all) struct Sha384 {
+  mut inner : Sha512
+}
+pub fn Sha384::finalize(Self) -> Bytes
+pub fn Sha384::new() -> Self
+pub fn Sha384::write(Self, Bytes) -> Unit
+
+pub(all) struct Sha512 {
+  mut h : Array[UInt64]
+  mut buffer : Array[Byte]
+  mut total_len : UInt64
+}
+pub fn Sha512::finalize(Self) -> Bytes
+pub fn Sha512::new() -> Self
+pub fn Sha512::write(Self, Bytes) -> Unit
+
+pub(all) struct ValidationOptions {
+  mut expected_issuer : String?
+  mut expected_audience : String?
+  mut expected_subject : String?
+  mut now_time : Int
+  mut leeway : Int
+}
+pub fn ValidationOptions::new(Int) -> Self
+pub fn ValidationOptions::with_audience(Self, String) -> Self
+pub fn ValidationOptions::with_issuer(Self, String) -> Self
+pub fn ValidationOptions::with_leeway(Self, Int) -> Self
+
+// Type aliases
+
+// Traits
+
