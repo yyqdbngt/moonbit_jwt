@@ -160,10 +160,12 @@ pub(all) struct ValidationOptions {
   mut expected_issuer : String?
   mut expected_audience : String?
   mut expected_subject : String?
+  mut expected_algorithm : Algorithm?
   mut now_time : Int
   mut leeway : Int
 }
 pub fn ValidationOptions::new(Int) -> Self
+pub fn ValidationOptions::with_algorithm(Self, Algorithm) -> Self
 pub fn ValidationOptions::with_audience(Self, String) -> Self
 pub fn ValidationOptions::with_issuer(Self, String) -> Self
 pub fn ValidationOptions::with_leeway(Self, Int) -> Self
