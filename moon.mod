@@ -1,10 +1,10 @@
-name = "123123213weqw/moonbit_jwt"
+name = "yyqdbngt/moonbit_jwt"
 
 version = "0.2.0"
 
 readme = "README.md"
 
-repository = "https://github.com/123123213weqw/moonbit_jwt"
+repository = "https://github.com/yyqdbngt/moonbit_jwt"
 
 license = "MIT"
 

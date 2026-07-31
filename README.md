@@ -1,6 +1,6 @@
 # MoonBit JWT
 
-[![CI](https://github.com/123123213weqw/moonbit_jwt/actions/workflows/ci.yml/badge.svg)](https://github.com/123123213weqw/moonbit_jwt/actions/workflows/ci.yml)
+[![CI](https://github.com/yyqdbngt/moonbit_jwt/actions/workflows/ci.yml/badge.svg)](https://github.com/yyqdbngt/moonbit_jwt/actions/workflows/ci.yml)
 ![MoonBit](https://img.shields.io/badge/MoonBit-0.1.20260713-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -12,7 +12,7 @@ Create and verify JWT tokens with HMAC-SHA256/384/512. Includes from-scratch SHA
 
 ```moonbit
 import {
-  "123123213weqw/moonbit_jwt" @jwt,
+  "yyqdbngt/moonbit_jwt" @jwt,
 }
 
 fn main {

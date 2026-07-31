@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "123123213weqw/moonbit_jwt"
+package "yyqdbngt/moonbit_jwt"
 
 import {
   "moonbitlang/core/debug",
