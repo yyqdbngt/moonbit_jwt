@@ -49,7 +49,7 @@ fn main {
 | `jwt.mbt` | 143 | JWT types, sign HS256, verify, decode_claims |
 | `jwt_full.mbt` | 118 | HS384/HS512 sign + verify_with_alg |
 | `claims.mbt` | 187 | ClaimsBuilder for structured claim construction |
-| `validator.mbt` | 191 | Full validation (exp/nbf/iss/aud/sub + leeway) |
+| `validator.mbt` | 191 | Full validation (exp/nbf/iss/aud/sub + leeway + algorithm pinning) |
 | `decoder.mbt` | 144 | Full token decode with header/claims extraction |
 | **Total** | **~1900** | |
 
@@ -70,9 +70,11 @@ fn main {
 - `HMAC-SHA256("key", "The quick brown fox...") = f7bc83f4...` ✅
 - JWT sign → verify roundtrip (HS256/384/512) ✅
 - Token expiration / not-before / issuer / audience validation ✅
+- `validate()` accepts HS384/HS512 tokens ✅
+- Algorithm pinning rejects mismatches and `alg: none` ✅
 - Tampered token rejection ✅
 
-**36 tests, all passing on wasm/wasm-gc/js/native.**
+**43 tests, all passing on wasm/wasm-gc/js/native.**
 
 ## Development
 
