@@ -7,6 +7,8 @@ pub(all) struct ValidationOptions {
   mut expected_audience : String?
   /// Expected subject; if set, the token's sub claim must match.
   mut expected_subject : String?
+  /// Expected signing algorithm; if set, the token's header alg must match.
+  mut expected_algorithm : Algorithm?
   /// Current time in seconds since epoch (for exp/nbf checks).
   /// Current time in seconds since epoch.
   mut now_time : Int
@@ -21,6 +23,7 @@ pub fn ValidationOptions::new(now : Int) -> ValidationOptions {
     expected_issuer: None,
     expected_audience: None,
     expected_subject: None,
+    expected_algorithm: None,
     now_time: now,
     leeway: 0,
   }
@@ -53,6 +56,20 @@ pub fn ValidationOptions::with_leeway(
   seconds : Int,
 ) -> ValidationOptions {
   self.leeway = seconds
+  self
+}
+
+///|
+/// Pin the expected signing algorithm.
+///
+/// When set, tokens whose header `alg` does not match are rejected. This guards
+/// against algorithm-confusion and downgrade attacks (including `alg: none`),
+/// since signature verification only ever accepts HMAC algorithms.
+pub fn ValidationOptions::with_algorithm(
+  self : ValidationOptions,
+  alg : Algorithm,
+) -> ValidationOptions {
+  self.expected_algorithm = Some(alg)
   self
 }
 
@@ -94,9 +111,24 @@ pub fn validate(
 ) -> Result[Json, JwtError] {
   // Step 1: verify signature using the token's declared HMAC algorithm
   // (HS256/HS384/HS512), rather than assuming HS256.
-  match verify_with_alg(token, secret) {
+  let alg = match verify_with_alg(token, secret) {
     Err(e) => return Err(e)
-    Ok(_) => ()
+    Ok(a) => a
+  }
+  // Step 1b: enforce a pinned algorithm if one was configured.
+  match options.expected_algorithm {
+    Some(expected) =>
+      if alg != expected {
+        return Err(
+          InvalidAlgorithm(
+            "algorithm mismatch: expected " +
+            expected.to_str() +
+            ", token uses " +
+            alg.to_str(),
+          ),
+        )
+      }
+    None => ()
   }
   // Step 2: decode claims
   let claims = match decode_claims(token) {
