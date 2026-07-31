@@ -92,8 +92,9 @@ pub fn validate(
   secret : Bytes,
   options : ValidationOptions,
 ) -> Result[Json, JwtError] {
-  // Step 1: verify signature
-  match verify(token, secret) {
+  // Step 1: verify signature using the token's declared HMAC algorithm
+  // (HS256/HS384/HS512), rather than assuming HS256.
+  match verify_with_alg(token, secret) {
     Err(e) => return Err(e)
     Ok(_) => ()
   }
