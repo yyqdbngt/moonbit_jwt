@@ -54,6 +54,11 @@ pub fn base64url_decode(s : String) -> Bytes? {
     chars.push(c)
   }
   let char_count = chars.length()
+  // RFC 4648 base64url without padding can only have 0, 2, or 3 trailing
+  // characters. A single trailing character cannot encode a whole byte.
+  if char_count % 4 == 1 {
+    return None
+  }
   let result : Array[Byte] = []
   let mut i = 0
   while i + 4 <= char_count {
@@ -99,6 +104,10 @@ pub fn base64url_decode(s : String) -> Bytes? {
     if !valid {
       return None
     }
+    // The unused low four bits must be zero for the canonical representation.
+    if (n & 0x0F) != 0 {
+      return None
+    }
     result.push(((n >> 4) & 0xFF).to_byte())
   } else if rem == 3 {
     let mut n = 0
@@ -115,6 +124,10 @@ pub fn base64url_decode(s : String) -> Bytes? {
     if !valid {
       return None
     }
+    // The unused low two bits must be zero for the canonical representation.
+    if (n & 0x03) != 0 {
+      return None
+    }
     result.push(((n >> 10) & 0xFF).to_byte())
     result.push(((n >> 2) & 0xFF).to_byte())
   }
@@ -125,4 +138,16 @@ pub fn base64url_decode(s : String) -> Bytes? {
 /// Encode a string to Base64URL.
 pub fn base64url_encode_str(s : String) -> String {
   base64url_encode(@utf8.encode(s))
+}
+
+///|
+/// Decode Base64URL bytes as UTF-8, replacing malformed UTF-8 sequences.
+///
+/// JWT JSON callers should still parse the returned string as JSON; malformed
+/// JSON remains an error at that layer.
+pub fn base64url_decode_str(s : String) -> String? {
+  match base64url_decode(s) {
+    Some(bytes) => Some(@utf8.decode_lossy(bytes))
+    None => None
+  }
 }
