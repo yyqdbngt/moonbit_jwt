@@ -91,17 +91,10 @@ pub fn verify_with_alg(
     None => return Err(InvalidSignature)
     Some(b) => b
   }
-  if expected_mac.length() != provided_mac.length() {
-    return Err(InvalidSignature)
-  }
-  let mut diff = 0
-  for i in 0..<expected_mac.length() {
-    diff = diff | (expected_mac[i].to_int() ^ provided_mac[i].to_int())
-  }
-  if diff != 0 {
-    Err(InvalidSignature)
-  } else {
+  if constant_time_equal(expected_mac, provided_mac) {
     Ok(alg)
+  } else {
+    Err(InvalidSignature)
   }
 }
 

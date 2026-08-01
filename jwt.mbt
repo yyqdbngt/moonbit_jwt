@@ -91,40 +91,9 @@ pub fn sign_hs256(
 ///|
 /// Verify a JWT token's signature. Returns Ok(()) if valid, Err otherwise.
 pub fn verify(token : String, secret : Bytes) -> Result[Unit, JwtError] {
-  let parts = token.split(".").to_array()
-  if parts.length() != 3 {
-    return Err(InvalidToken("token must have 3 parts separated by '.'"))
-  }
-  let header_b64 = parts[0].to_owned()
-  let claims_b64 = parts[1].to_owned()
-  let sig_b64 = parts[2].to_owned()
-  let signing_input = header_b64 + "." + claims_b64
-  // Decode and check header
-  let header_bytes = match base64url_decode(header_b64) {
-    Some(b) => b
-    None => return Err(InvalidHeader("cannot decode header base64url"))
-  }
-  ignore(header_bytes)
-  // header_str not needed for signature verification
-  // Compute expected signature
-  let expected_mac = hmac_sha256(secret, @utf8.encode(signing_input))
-  // Decode provided signature
-  let provided_mac = match base64url_decode(sig_b64) {
-    Some(b) => b
-    None => return Err(InvalidSignature)
-  }
-  // Constant-time-ish comparison
-  if expected_mac.length() != provided_mac.length() {
-    return Err(InvalidSignature)
-  }
-  let mut diff = 0
-  for i in 0..<expected_mac.length() {
-    diff = diff | (expected_mac[i].to_int() ^ provided_mac[i].to_int())
-  }
-  if diff != 0 {
-    Err(InvalidSignature)
-  } else {
-    Ok(())
+  match verify_with_alg(token, secret) {
+    Ok(_) => Ok(())
+    Err(error) => Err(error)
   }
 }
 
