@@ -59,7 +59,7 @@ fn JwtHeader::to_json(self : JwtHeader) -> Json {
 ///
 /// `header_json` and `claims_json` should be pre-built JSON strings.
 pub fn sign(
-  _alg : Algorithm,
+  alg : Algorithm,
   header_json : String,
   claims_json : String,
   secret : Bytes,
@@ -67,7 +67,12 @@ pub fn sign(
   let header_b64 = base64url_encode_str(header_json)
   let claims_b64 = base64url_encode_str(claims_json)
   let signing_input = header_b64 + "." + claims_b64
-  let mac = hmac_sha256(secret, @utf8.encode(signing_input))
+  let signing_bytes = @utf8.encode(signing_input)
+  let mac = match alg {
+    HS256 => hmac_sha256(secret, signing_bytes)
+    HS384 => hmac_sha384(secret, signing_bytes)
+    HS512 => hmac_sha512(secret, signing_bytes)
+  }
   let sig_b64 = base64url_encode(mac)
   signing_input + "." + sig_b64
 }
