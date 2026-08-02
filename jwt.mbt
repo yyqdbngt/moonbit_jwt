@@ -93,6 +93,45 @@ fn JwtHeader::to_json(self : JwtHeader) -> Json {
 }
 
 ///|
+/// Sign a typed JSON claims object using the algorithm declared by `header`.
+///
+/// This is the preferred signing entry point because the protected `alg` value
+/// and the selected HMAC implementation cannot diverge.
+pub fn sign_json(
+  header : JwtHeader,
+  claims : Json,
+  secret : Bytes,
+) -> Result[String, JwtError] {
+  match claims {
+    Object(_) =>
+      Ok(
+        sign(
+          header.alg,
+          header.to_json().stringify(),
+          claims.stringify(),
+          secret,
+        ),
+      )
+    _ => Err(InvalidClaims("claims must be a JSON object"))
+  }
+}
+
+///|
+/// Sign claims produced by [ClaimsBuilder] using a typed header.
+pub fn sign_claims(
+  header : JwtHeader,
+  claims : ClaimsBuilder,
+  secret : Bytes,
+) -> String {
+  sign(
+    header.alg,
+    header.to_json().stringify(),
+    claims.to_json_string(),
+    secret,
+  )
+}
+
+///|
 /// Sign a JWT token with HS256 (or HS384/HS512).
 ///
 /// `header_json` and `claims_json` should be pre-built JSON strings.
