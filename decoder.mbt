@@ -39,6 +39,10 @@ pub fn decode(token : String) -> Result[DecodedToken, JwtError] {
     Ok(h) => h
     Err(e) => return Err(e)
   }
+  match header_json {
+    Object(_) => ()
+    _ => return Err(InvalidHeader("header must be a JSON object"))
+  }
   // Parse claims
   let claims_json : Json = match base64url_decode(claims_b64) {
     None => return Err(InvalidClaims("cannot decode claims"))
@@ -48,6 +52,10 @@ pub fn decode(token : String) -> Result[DecodedToken, JwtError] {
         _ => return Err(InvalidClaims("claims is not valid JSON"))
       }
     }
+  }
+  match claims_json {
+    Object(_) => ()
+    _ => return Err(InvalidClaims("claims must be a JSON object"))
   }
   // Decode signature
   let sig_bytes = match base64url_decode(sig_b64) {
@@ -71,8 +79,8 @@ pub fn DecodedToken::algorithm(
 ) -> Result[Algorithm, JwtError] {
   match self.header {
     Object(o) =>
-      match o["alg"] {
-        String(s) =>
+      match o.get("alg") {
+        Some(String(s)) =>
           match s {
             "HS256" => Ok(HS256)
             "HS384" => Ok(HS384)
@@ -90,8 +98,8 @@ pub fn DecodedToken::algorithm(
 pub fn DecodedToken::key_id(self : DecodedToken) -> String? {
   match self.header {
     Object(o) =>
-      match o["kid"] {
-        String(s) => Some(s)
+      match o.get("kid") {
+        Some(String(s)) => Some(s)
         _ => None
       }
     _ => None
@@ -103,8 +111,8 @@ pub fn DecodedToken::key_id(self : DecodedToken) -> String? {
 pub fn DecodedToken::token_type(self : DecodedToken) -> String? {
   match self.header {
     Object(o) =>
-      match o["typ"] {
-        String(s) => Some(s)
+      match o.get("typ") {
+        Some(String(s)) => Some(s)
         _ => None
       }
     _ => None
@@ -119,8 +127,8 @@ pub fn DecodedToken::get_string_claim(
 ) -> String? {
   match self.claims {
     Object(o) =>
-      match o[key] {
-        String(s) => Some(s)
+      match o.get(key) {
+        Some(String(s)) => Some(s)
         _ => None
       }
     _ => None
@@ -135,8 +143,8 @@ pub fn DecodedToken::get_numeric_claim(
 ) -> Int? {
   match self.claims {
     Object(o) =>
-      match o[key] {
-        Number(n, ..) => Some(n.to_int())
+      match o.get(key) {
+        Some(Number(n, ..)) if n == n.to_int().to_double() => Some(n.to_int())
         _ => None
       }
     _ => None

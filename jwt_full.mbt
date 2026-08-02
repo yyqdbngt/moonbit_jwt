@@ -68,8 +68,8 @@ pub fn verify_with_alg(
   }
   let alg = match header_json {
     Object(o) =>
-      match o["alg"] {
-        String(s) =>
+      match o.get("alg") {
+        Some(String(s)) =>
           match s {
             "HS256" => HS256
             "HS384" => HS384
