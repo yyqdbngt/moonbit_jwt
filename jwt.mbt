@@ -31,14 +31,52 @@ pub(all) enum JwtError {
 /// JWT header structure.
 pub(all) struct JwtHeader {
   mut alg : Algorithm
-  typ : String
-  kid : String?
+  mut typ : String
+  mut kid : String?
 } derive(Debug, Eq)
+
+///|
+/// Create a JWT header for a supported HMAC algorithm.
+pub fn JwtHeader::new(algorithm : Algorithm) -> JwtHeader {
+  { alg: algorithm, typ: "JWT", kid: None }
+}
 
 ///|
 /// Default header for HS256.
 pub fn JwtHeader::hs256() -> JwtHeader {
-  { alg: HS256, typ: "JWT", kid: None }
+  JwtHeader::new(HS256)
+}
+
+///|
+/// Attach a key identifier used by a trusted key resolver.
+pub fn JwtHeader::with_key_id(self : JwtHeader, key_id : String) -> JwtHeader {
+  self.kid = Some(key_id)
+  self
+}
+
+///|
+/// Override the JOSE type header. JWT producers normally keep the default.
+pub fn JwtHeader::with_type(self : JwtHeader, token_type : String) -> JwtHeader {
+  self.typ = token_type
+  self
+}
+
+///|
+/// Return the signing algorithm declared by this header.
+pub fn JwtHeader::algorithm(self : JwtHeader) -> Algorithm {
+  self.alg
+}
+
+///|
+/// Return the optional key identifier declared by this header.
+pub fn JwtHeader::key_id(self : JwtHeader) -> String? {
+  self.kid
+}
+
+///|
+/// Return the JOSE type value declared by this header.
+pub fn JwtHeader::token_type(self : JwtHeader) -> String {
+  self.typ
 }
 
 ///|

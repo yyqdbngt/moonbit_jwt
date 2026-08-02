@@ -101,11 +101,11 @@ pub fn verify_with_alg(
 ///|
 /// Create a JwtHeader for HS384.
 pub fn JwtHeader::hs384() -> JwtHeader {
-  { alg: HS384, typ: "JWT", kid: None }
+  JwtHeader::new(HS384)
 }
 
 ///|
 /// Create a JwtHeader for HS512.
 pub fn JwtHeader::hs512() -> JwtHeader {
-  { alg: HS512, typ: "JWT", kid: None }
+  JwtHeader::new(HS512)
 }
