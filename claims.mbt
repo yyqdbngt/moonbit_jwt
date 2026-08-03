@@ -66,6 +66,18 @@ pub fn ClaimsBuilder::audience(
 }
 
 ///|
+/// Set multiple intended recipients using the RFC 7519 string-array form.
+pub fn ClaimsBuilder::audiences(
+  self : ClaimsBuilder,
+  audiences : Array[String],
+) -> ClaimsBuilder {
+  self.claims[claim_aud] = Json::array(
+    audiences.map(fn(value) { Json::string(value) }),
+  )
+  self
+}
+
+///|
 /// Set the expiration time claim (NumericDate: seconds since epoch).
 pub fn ClaimsBuilder::expires_at(
   self : ClaimsBuilder,
@@ -135,6 +147,17 @@ pub fn ClaimsBuilder::set_bool(
   value : Bool,
 ) -> ClaimsBuilder {
   self.claims[key] = Json::boolean(value)
+  self
+}
+
+///|
+/// Set a custom string-array claim.
+pub fn ClaimsBuilder::set_strings(
+  self : ClaimsBuilder,
+  key : String,
+  values : Array[String],
+) -> ClaimsBuilder {
+  self.claims[key] = Json::array(values.map(fn(value) { Json::string(value) }))
   self
 }
 
