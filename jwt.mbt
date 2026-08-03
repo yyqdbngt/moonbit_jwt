@@ -25,7 +25,28 @@ pub(all) enum JwtError {
   InvalidHeader(String)
   InvalidClaims(String)
   TokenExpired
+  TokenNotYetValid
+  TokenIssuedInFuture
+  MissingClaim(String)
+  InvalidClaimType(String)
 } derive(Debug, Eq)
+
+///|
+/// Return a stable human-readable description of a JWT error.
+pub fn JwtError::message(self : JwtError) -> String {
+  match self {
+    InvalidToken(detail) => "invalid token: " + detail
+    InvalidSignature => "invalid signature"
+    InvalidAlgorithm(detail) => "invalid algorithm: " + detail
+    InvalidHeader(detail) => "invalid header: " + detail
+    InvalidClaims(detail) => "invalid claims: " + detail
+    TokenExpired => "token expired"
+    TokenNotYetValid => "token is not yet valid"
+    TokenIssuedInFuture => "token was issued in the future"
+    MissingClaim(name) => "missing required claim: " + name
+    InvalidClaimType(name) => "invalid claim type: " + name
+  }
+}
 
 ///|
 /// JWT header structure.
