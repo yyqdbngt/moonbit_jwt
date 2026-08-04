@@ -96,3 +96,21 @@ pub fn verify_with_key_set(
     Err(error) => Err(error)
   }
 }
+
+///|
+/// Resolve a trusted key, verify the signature, and enforce claim policy.
+pub fn validate_with_key_set(
+  token : String,
+  key_set : KeySet,
+  options : ValidationOptions,
+) -> Result[Json, JwtError] {
+  let decoded = match verify_with_key_set(token, key_set) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
+  let algorithm = match decoded.algorithm() {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
+  validate_verified_claims(decoded.claims, algorithm, options)
+}

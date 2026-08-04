@@ -122,21 +122,12 @@ pub fn ValidationOptions::with_algorithm(
 }
 
 ///|
-/// Validate a token's signature AND claims according to [ValidationOptions].
-///
-/// This is the high-level entry point: it verifies the HMAC signature,
-/// then checks exp, nbf, iss, aud, sub claims as configured.
-pub fn validate(
-  token : String,
-  secret : Bytes,
+/// Apply claim policy after a signature has been verified by a trusted key.
+fn validate_verified_claims(
+  claims : Json,
+  alg : Algorithm,
   options : ValidationOptions,
 ) -> Result[Json, JwtError] {
-  // Step 1: verify signature using the token's declared HMAC algorithm
-  // (HS256/HS384/HS512), rather than assuming HS256.
-  let alg = match verify_with_alg(token, secret) {
-    Err(e) => return Err(e)
-    Ok(a) => a
-  }
   // Step 1b: enforce a pinned algorithm if one was configured.
   match options.expected_algorithm {
     Some(expected) =>
@@ -151,11 +142,6 @@ pub fn validate(
         )
       }
     None => ()
-  }
-  // Step 2: decode claims
-  let claims = match decode_claims(token) {
-    Ok(c) => c
-    Err(e) => return Err(e)
   }
   let registered = match RegisteredClaims::from_json(claims) {
     Ok(value) => value
@@ -239,6 +225,24 @@ pub fn validate(
     None => ()
   }
   Ok(claims)
+}
+
+///|
+/// Validate a token's signature and claims according to [ValidationOptions].
+pub fn validate(
+  token : String,
+  secret : Bytes,
+  options : ValidationOptions,
+) -> Result[Json, JwtError] {
+  let algorithm = match verify_with_alg(token, secret) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
+  let claims = match decode_claims(token) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
+  validate_verified_claims(claims, algorithm, options)
 }
 
 ///|
