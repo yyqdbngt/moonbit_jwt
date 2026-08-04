@@ -9,6 +9,12 @@ pub(all) struct ValidationOptions {
   mut expected_subject : String?
   /// Expected signing algorithm; if set, the token's header alg must match.
   mut expected_algorithm : Algorithm?
+  /// Require the `exp` claim to be present.
+  mut require_expiration : Bool
+  /// Require the `iat` claim to be present.
+  mut require_issued_at : Bool
+  /// Maximum token age in seconds, measured from `iat`.
+  mut max_age : Int?
   /// Current time in seconds since epoch (for exp/nbf checks).
   /// Current time in seconds since epoch.
   mut now_time : Int
@@ -24,6 +30,9 @@ pub fn ValidationOptions::new(now : Int) -> ValidationOptions {
     expected_audience: None,
     expected_subject: None,
     expected_algorithm: None,
+    require_expiration: false,
+    require_issued_at: false,
+    max_age: None,
     now_time: now,
     leeway: 0,
   }
@@ -50,12 +59,51 @@ pub fn ValidationOptions::with_audience(
 }
 
 ///|
+/// Set the expected subject.
+pub fn ValidationOptions::with_subject(
+  self : ValidationOptions,
+  subject : String,
+) -> ValidationOptions {
+  self.expected_subject = Some(subject)
+  self
+}
+
+///|
 /// Set clock skew leeway in seconds.
 pub fn ValidationOptions::with_leeway(
   self : ValidationOptions,
   seconds : Int,
 ) -> ValidationOptions {
-  self.leeway = seconds
+  self.leeway = if seconds < 0 { 0 } else { seconds }
+  self
+}
+
+///|
+/// Require every accepted token to contain an expiration claim.
+pub fn ValidationOptions::require_expiration(
+  self : ValidationOptions,
+) -> ValidationOptions {
+  self.require_expiration = true
+  self
+}
+
+///|
+/// Require every accepted token to contain an issued-at claim.
+pub fn ValidationOptions::require_issued_at(
+  self : ValidationOptions,
+) -> ValidationOptions {
+  self.require_issued_at = true
+  self
+}
+
+///|
+/// Reject tokens older than `seconds` according to their required `iat` claim.
+pub fn ValidationOptions::with_max_age(
+  self : ValidationOptions,
+  seconds : Int,
+) -> ValidationOptions {
+  self.max_age = Some(if seconds < 0 { 0 } else { seconds })
+  self.require_issued_at = true
   self
 }
 
@@ -71,32 +119,6 @@ pub fn ValidationOptions::with_algorithm(
 ) -> ValidationOptions {
   self.expected_algorithm = Some(alg)
   self
-}
-
-///|
-/// Extract a string claim from a JSON claims object.
-fn get_string_claim(claims : Json, key : String) -> String? {
-  match claims {
-    Object(o) =>
-      match o.get(key) {
-        Some(String(s)) => Some(s)
-        _ => None
-      }
-    _ => None
-  }
-}
-
-///|
-/// Extract a numeric claim (as Int) from a JSON claims object.
-fn get_numeric_claim(claims : Json, key : String) -> Int? {
-  match claims {
-    Object(o) =>
-      match o.get(key) {
-        Some(Number(n, ..)) => Some(n.to_int())
-        _ => None
-      }
-    _ => None
-  }
 }
 
 ///|
@@ -135,18 +157,25 @@ pub fn validate(
     Ok(c) => c
     Err(e) => return Err(e)
   }
+  let registered = match RegisteredClaims::from_json(claims) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
   // Step 3: check expiration (exp)
-  match get_numeric_claim(claims, claim_exp) {
+  match registered.expires_at {
     Some(exp) => {
       if options.now_time > exp + options.leeway {
         return Err(TokenExpired)
       }
       ()
     }
-    None => ()
+    None =>
+      if options.require_expiration {
+        return Err(MissingClaim(claim_exp))
+      }
   }
   // Step 4: check not-before (nbf)
-  match get_numeric_claim(claims, claim_nbf) {
+  match registered.not_before {
     Some(nbf) => {
       if options.now_time + options.leeway < nbf {
         return Err(InvalidClaims("token not yet valid (nbf)"))
@@ -155,10 +184,26 @@ pub fn validate(
     }
     None => ()
   }
+  // Step 4b: reject future issuance and enforce maximum age.
+  match registered.issued_at {
+    Some(issued_at) => {
+      if issued_at > options.now_time + options.leeway {
+        return Err(TokenIssuedInFuture)
+      }
+      match options.max_age {
+        Some(max_age) =>
+          if options.now_time > issued_at + max_age + options.leeway {
+            return Err(InvalidClaims("token exceeds maximum age"))
+          }
+        None => ()
+      }
+    }
+    None => if options.require_issued_at { return Err(MissingClaim(claim_iat)) }
+  }
   // Step 5: check issuer (iss)
   match options.expected_issuer {
     Some(expected) =>
-      match get_string_claim(claims, claim_iss) {
+      match registered.issuer {
         Some(actual) =>
           if actual != expected {
             return Err(
@@ -174,20 +219,17 @@ pub fn validate(
   // Step 6: check audience (aud)
   match options.expected_audience {
     Some(expected) =>
-      match get_string_claim(claims, claim_aud) {
-        Some(actual) =>
-          if actual != expected {
-            return Err(InvalidClaims("audience mismatch"))
-          }
-        None =>
-          return Err(InvalidClaims("expected audience but token has none"))
+      if registered.audiences.is_empty() {
+        return Err(InvalidClaims("expected audience but token has none"))
+      } else if !registered.has_audience(expected) {
+        return Err(InvalidClaims("audience mismatch"))
       }
     None => ()
   }
   // Step 7: check subject (sub)
   match options.expected_subject {
     Some(expected) =>
-      match get_string_claim(claims, claim_sub) {
+      match registered.subject {
         Some(actual) =>
           if actual != expected {
             return Err(InvalidClaims("subject mismatch"))
@@ -216,9 +258,9 @@ pub fn is_expired(token : String, now : Int, leeway : Int) -> Bool {
   match decode_claims(token) {
     Err(_) => true
     Ok(claims) =>
-      match get_numeric_claim(claims, claim_exp) {
-        Some(exp) => now > exp + leeway
-        None => false
+      match RegisteredClaims::from_json(claims) {
+        Ok(registered) => registered.is_expired_at(now, leeway)
+        Err(_) => true
       }
   }
 }
