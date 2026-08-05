@@ -150,3 +150,34 @@ pub fn DecodedToken::get_numeric_claim(
     _ => None
   }
 }
+
+///|
+/// Get a boolean claim from the decoded token.
+pub fn DecodedToken::get_bool_claim(self : DecodedToken, key : String) -> Bool? {
+  match self.claims {
+    Object(object) =>
+      match object.get(key) {
+        Some(True) => Some(true)
+        Some(False) => Some(false)
+        _ => None
+      }
+    _ => None
+  }
+}
+
+///|
+/// Get an arbitrary claim JSON value.
+pub fn DecodedToken::get_claim(self : DecodedToken, key : String) -> Json? {
+  match self.claims {
+    Object(object) => object.get(key)
+    _ => None
+  }
+}
+
+///|
+/// Parse the token's registered claims using strict RFC types.
+pub fn DecodedToken::registered_claims(
+  self : DecodedToken,
+) -> Result[RegisteredClaims, JwtError] {
+  RegisteredClaims::from_json(self.claims)
+}
