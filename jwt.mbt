@@ -198,11 +198,11 @@ pub fn verify(token : String, secret : Bytes) -> Result[Unit, JwtError] {
 ///|
 /// Decode the claims payload from a JWT token (without verifying signature).
 pub fn decode_claims(token : String) -> Result[Json, JwtError] {
-  let parts = token.split(".").to_array()
-  if parts.length() != 3 {
-    return Err(InvalidToken("token must have 3 parts"))
+  let segments = match TokenSegments::parse(token) {
+    Ok(value) => value
+    Err(error) => return Err(error)
   }
-  match base64url_decode(parts[1].to_owned()) {
+  match base64url_decode(segments.claims) {
     Some(claims_bytes) =>
       try {
         let j = @json.parse(@utf8.decode_lossy(claims_bytes))

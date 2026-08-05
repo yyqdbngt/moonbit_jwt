@@ -27,13 +27,13 @@ fn parse_header_json(header_b64 : String) -> Result[Json, JwtError] {
 ///
 /// Returns the parsed header JSON, claims JSON, and raw signature bytes.
 pub fn decode(token : String) -> Result[DecodedToken, JwtError] {
-  let parts = token.split(".").to_array()
-  if parts.length() != 3 {
-    return Err(InvalidToken("token must have 3 parts"))
+  let segments = match TokenSegments::parse(token) {
+    Ok(value) => value
+    Err(error) => return Err(error)
   }
-  let header_b64 = parts[0].to_owned()
-  let claims_b64 = parts[1].to_owned()
-  let sig_b64 = parts[2].to_owned()
+  let header_b64 = segments.header
+  let claims_b64 = segments.claims
+  let sig_b64 = segments.signature
   // Parse header
   let header_json = match parse_header_json(header_b64) {
     Ok(h) => h

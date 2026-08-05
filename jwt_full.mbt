@@ -54,13 +54,12 @@ pub fn verify_with_alg(
   token : String,
   secret : Bytes,
 ) -> Result[Algorithm, JwtError] {
-  let parts = token.split(".").to_array()
-  if parts.length() != 3 {
-    return Err(InvalidToken("token must have 3 parts"))
+  let segments = match TokenSegments::parse(token) {
+    Ok(value) => value
+    Err(error) => return Err(error)
   }
-  let header_b64 = parts[0].to_owned()
-  let claims_b64 = parts[1].to_owned()
-  let sig_b64 = parts[2].to_owned()
+  let header_b64 = segments.header
+  let signing_input = segments.signing_input()
   // Parse header to determine algorithm
   let header_json = match parse_header_json(header_b64) {
     Ok(h) => h
@@ -80,16 +79,15 @@ pub fn verify_with_alg(
       }
     _ => return Err(InvalidHeader("header is not an object"))
   }
-  let signing_input = header_b64 + "." + claims_b64
   let signing_bytes = @utf8.encode(signing_input)
   let expected_mac = match alg {
     HS256 => hmac_sha256(secret, signing_bytes)
     HS384 => hmac_sha384(secret, signing_bytes)
     HS512 => hmac_sha512(secret, signing_bytes)
   }
-  let provided_mac = match base64url_decode(sig_b64) {
-    None => return Err(InvalidSignature)
-    Some(b) => b
+  let provided_mac = match segments.signature_bytes() {
+    Err(error) => return Err(error)
+    Ok(value) => value
   }
   if constant_time_equal(expected_mac, provided_mac) {
     Ok(alg)

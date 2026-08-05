@@ -7,7 +7,11 @@ pub(all) struct TokenSegments {
 } derive(Debug, Eq)
 
 ///|
-/// Parse compact serialization and require exactly three non-empty segments.
+/// Parse compact serialization and require three segments with header/payload.
+///
+/// The signature segment may be empty so callers can decode the protected
+/// header and return a precise `alg: none` rejection. HMAC verification still
+/// rejects an empty signature.
 pub fn TokenSegments::parse(token : String) -> Result[TokenSegments, JwtError] {
   let parts = token.split(".").to_array()
   if parts.length() != 3 {
@@ -21,9 +25,6 @@ pub fn TokenSegments::parse(token : String) -> Result[TokenSegments, JwtError] {
   }
   if claims == "" {
     return Err(InvalidToken("claims segment must not be empty"))
-  }
-  if signature == "" {
-    return Err(InvalidToken("signature segment must not be empty"))
   }
   Ok({ header, claims, signature })
 }
