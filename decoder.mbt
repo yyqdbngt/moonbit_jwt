@@ -77,20 +77,7 @@ pub fn decode(token : String) -> Result[DecodedToken, JwtError] {
 pub fn DecodedToken::algorithm(
   self : DecodedToken,
 ) -> Result[Algorithm, JwtError] {
-  match self.header {
-    Object(o) =>
-      match o.get("alg") {
-        Some(String(s)) =>
-          match s {
-            "HS256" => Ok(HS256)
-            "HS384" => Ok(HS384)
-            "HS512" => Ok(HS512)
-            _ => Err(InvalidAlgorithm(s))
-          }
-        _ => Err(InvalidHeader("alg field is not a string"))
-      }
-    _ => Err(InvalidHeader("header is not an object"))
-  }
+  validate_protected_header(self.header)
 }
 
 ///|

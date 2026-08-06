@@ -65,19 +65,9 @@ pub fn verify_with_alg(
     Ok(h) => h
     Err(e) => return Err(e)
   }
-  let alg = match header_json {
-    Object(o) =>
-      match o.get("alg") {
-        Some(String(s)) =>
-          match s {
-            "HS256" => HS256
-            "HS384" => HS384
-            "HS512" => HS512
-            other => return Err(InvalidAlgorithm(other))
-          }
-        _ => return Err(InvalidHeader("alg field missing or not string"))
-      }
-    _ => return Err(InvalidHeader("header is not an object"))
+  let alg = match validate_protected_header(header_json) {
+    Ok(value) => value
+    Err(error) => return Err(error)
   }
   let signing_bytes = @utf8.encode(signing_input)
   let expected_mac = match alg {
