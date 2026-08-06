@@ -15,6 +15,10 @@ pub(all) struct ValidationOptions {
   mut require_issued_at : Bool
   /// Maximum token age in seconds, measured from `iat`.
   mut max_age : Int?
+  /// Maximum compact token length accepted before decoding.
+  mut max_token_length : Int
+  /// Minimum HMAC secret length required by this validation call.
+  mut minimum_secret_length : Int
   /// Current time in seconds since epoch (for exp/nbf checks).
   /// Current time in seconds since epoch.
   mut now_time : Int
@@ -33,6 +37,8 @@ pub fn ValidationOptions::new(now : Int) -> ValidationOptions {
     require_expiration: false,
     require_issued_at: false,
     max_age: None,
+    max_token_length: 1048576,
+    minimum_secret_length: 0,
     now_time: now,
     leeway: 0,
   }
@@ -104,6 +110,26 @@ pub fn ValidationOptions::with_max_age(
 ) -> ValidationOptions {
   self.max_age = Some(if seconds < 0 { 0 } else { seconds })
   self.require_issued_at = true
+  self
+}
+
+///|
+/// Set the maximum accepted compact token length.
+pub fn ValidationOptions::with_token_length_limit(
+  self : ValidationOptions,
+  maximum : Int,
+) -> ValidationOptions {
+  self.max_token_length = if maximum < 1 { 1 } else { maximum }
+  self
+}
+
+///|
+/// Require an HMAC secret with at least `minimum` bytes.
+pub fn ValidationOptions::with_minimum_secret_length(
+  self : ValidationOptions,
+  minimum : Int,
+) -> ValidationOptions {
+  self.minimum_secret_length = if minimum < 0 { 0 } else { minimum }
   self
 }
 
@@ -234,6 +260,12 @@ pub fn validate(
   secret : Bytes,
   options : ValidationOptions,
 ) -> Result[Json, JwtError] {
+  if token.length() > options.max_token_length {
+    return Err(InvalidToken("token exceeds configured length limit"))
+  }
+  if !secret_has_minimum_length(secret, options.minimum_secret_length) {
+    return Err(InvalidSignature)
+  }
   let algorithm = match verify_with_alg(token, secret) {
     Ok(value) => value
     Err(error) => return Err(error)

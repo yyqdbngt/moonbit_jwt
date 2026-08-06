@@ -104,6 +104,9 @@ pub fn validate_with_key_set(
   key_set : KeySet,
   options : ValidationOptions,
 ) -> Result[Json, JwtError] {
+  if token.length() > options.max_token_length {
+    return Err(InvalidToken("token exceeds configured length limit"))
+  }
   let decoded = match verify_with_key_set(token, key_set) {
     Ok(value) => value
     Err(error) => return Err(error)
