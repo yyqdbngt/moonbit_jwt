@@ -17,6 +17,17 @@ pub fn Algorithm::to_str(self : Algorithm) -> String {
 }
 
 ///|
+/// Parse one of the supported JOSE HMAC algorithm names.
+pub fn Algorithm::from_str(value : String) -> Result[Algorithm, JwtError] {
+  match value {
+    "HS256" => Ok(HS256)
+    "HS384" => Ok(HS384)
+    "HS512" => Ok(HS512)
+    other => Err(InvalidAlgorithm(other))
+  }
+}
+
+///|
 /// JWT error type.
 pub(all) enum JwtError {
   InvalidToken(String)
