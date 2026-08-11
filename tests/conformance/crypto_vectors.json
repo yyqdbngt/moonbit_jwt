@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "source": "Python standard-library hashlib/hmac oracle",
+  "hashCases": [
+    {
+      "id": "message-1",
+      "messageUtf8": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha384": "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b",
+      "sha512": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    },
+    {
+      "id": "message-2",
+      "messageUtf8": "abc",
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "sha384": "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7",
+      "sha512": "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f"
+    },
+    {
+      "id": "message-3",
+      "messageUtf8": "The quick brown fox jumps over the lazy dog",
+      "sha256": "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+      "sha384": "ca737f1014a48f4c0b6dd43cb177b0afd9e5169367544c494011e3317dbf9a509cb1e5dc1e85a941bbee3d7f2afbc9b1",
+      "sha512": "07e547d9586f6a73f73fbac0435ed76951218fb7d0c8d788a309d785436bbb642e93a252a954f23912547d1e8a3b5ed6e1bfd7097821233fa0538f3db854fee6"
+    },
+    {
+      "id": "message-4",
+      "messageUtf8": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318",
+      "sha384": "5d91ac7e74e62b5c728904b40f10784d66b7af9cb6302123e48c92f0432ceb8d2a92c02de77dcb29ed75c4b42bde46f4",
+      "sha512": "b0220c772cbf6c1822e2cb38a437d0e1d58772417a4bbb21c961364f8b6143e05aa6316dca8d1d7b19e16448419076395f6086cb55101fbd6d5497b148e1745f"
+    },
+    {
+      "id": "message-5",
+      "messageUtf8": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a",
+      "sha384": "8a8d9649ea04e993a6ca7135af7e3392cc5fca84f8531cac7aa3feed4eb98f55dcbe0f3284b61c6f35f98b02cc644b4c",
+      "sha512": "962b64aae357d2a4fee3ded8b539bdc9d325081822b0bfc55583133aab44f18bafe11d72a7ae16c79ce2ba620ae2242d5144809161945f1367f41b3972e26e04"
+    },
+    {
+      "id": "message-6",
+      "messageUtf8": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+      "sha384": "2e404b9339da795776e510d96930b3be2904c500395b8cb7413334b82d4dec413b4b8113045a05bbbcff846f027423f6",
+      "sha512": "01d35c10c6c38c2dcf48f7eebb3235fb5ad74a65ec4cd016e2354c637a8fb49b695ef3c1d6f7ae4cd74d78cc9c9bcac9d4f23a73019998a7f73038a5c9b2dbde"
+    },
+    {
+      "id": "message-7",
+      "messageUtf8": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "f54353008a2553262ecdc4a34749563ba0950e8b0fc8652780b0a614b99683c1",
+      "sha384": "187d4e07cb306103c69967bf544d0dfbe9042577599c73c330abc0cb64c61236d5ed565ee19119d8c31779a38f791fcd",
+      "sha512": "c01d080efd492776a1c43bd23dd99d0a2e626d481e16782e75d54c2503b5dc32bd05f0f1ba33e568b88fd2d970929b719ecbb152f58f130a407c8830604b70ca"
+    },
+    {
+      "id": "message-8",
+      "messageUtf8": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "6836cf13bac400e9105071cd6af47084dfacad4e5e302c94bfed24e013afb73e",
+      "sha384": "edb12730a366098b3b2beac75a3bef1b0969b15c48e2163c23d96994f8d1bef760c7e27f3c464d3829f56c0d53808b0b",
+      "sha512": "b73d1929aa615934e61a871596b3f3b33359f42b8175602e89f7e06e5f658a243667807ed300314b95cacdd579f3e33abdfbe351909519a846d465c59582f321"
+    },
+    {
+      "id": "message-9",
+      "messageUtf8": "MoonBit 月亮 🌙",
+      "sha256": "e3ce951d551cd02a1c24156cf8a43a6c497edf74eb8259db53a92aa35f7f16d2",
+      "sha384": "3ef80607c6dae35344c884c07b27705d39641223d0ba72e2a574679e73b53dd0cf8c1b105f3d1023e31b26f81f3d4932",
+      "sha512": "6c560a6fa26e5eba00b885f5f15b2bc615f7c99ad12a9bbeb25bd952d40ec16c76200e5214576c6f1409915e0b84723ff56c00e67701152150d01aeb678fbc58"
+    }
+  ],
+  "hmacCases": [
+    {
+      "id": "hmac-1",
+      "keyUtf8": "",
+      "messageUtf8": "",
+      "sha256": "b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad",
+      "sha384": "6c1f2ee938fad2e24bd91298474382ca218c75db3d83e114b3d4367776d14d3551289e75e8209cd4b792302840234adc",
+      "sha512": "b936cee86c9f87aa5d3c6f2e84cb5a4239a5fe50480a6ec66b70ab5b1f4ac6730c6c515421b327ec1d69402e53dfb49ad7381eb067b338fd7b0cb22247225d47"
+    },
+    {
+      "id": "hmac-2",
+      "keyUtf8": "key",
+      "messageUtf8": "message",
+      "sha256": "6e9ef29b75fffc5b7abae527d58fdadb2fe42e7219011976917343065f58ed4a",
+      "sha384": "0fd3ae3237be98c64a075b7394989fc6789f31788fada42eada85ee6698bde2feae20b66271b67544b9062c773b2d86f",
+      "sha512": "e477384d7ca229dd1426e64b63ebf2d36ebd6d7e669a6735424e72ea6c01d3f8b56eb39c36d8232f5427999b8d1a3f9cd1128fc69f4d75b434216810fa367e98"
+    },
+    {
+      "id": "hmac-3",
+      "keyUtf8": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "messageUtf8": "message",
+      "sha256": "5d6dec63ceb9204725536c0672fc6fa66a6043d319a8ea291e1c126e2edfb700",
+      "sha384": "dd3a2b7a00b8e01d170416bdcbc3006da10a238dfdd4ee7b872ae832817ec4dc004d3147857f5b560287813067f06ef3",
+      "sha512": "ccbace8cb116d4363d02526a3466bc4a1bf1f86697a7a8641dd509dd4d652c0931bc1870ef60a5429283ca512a7dbbeda94aa104bc7551ccb0ea83d5019455c2"
+    },
+    {
+      "id": "hmac-4",
+      "keyUtf8": "key",
+      "messageUtf8": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha256": "c4b4cbc1820e3b38f721e087a109495e5be7e58eba4e608758a62acf7d7e5341",
+      "sha384": "6ee5899895000f59f4818ca5c9944c23eb2cf4691344ebd4679abd052b03721e5eb291b64dd34856b8808774deb4d9d9",
+      "sha512": "32bb95391e2bfd9bfe4a4b19cc41196507b2e19bc9f24c04d03daacdb199700b60b8c0f5eecb3ab48e2d312dae7a841a521fe97f81ab3f7af9da895d71463991"
+    },
+    {
+      "id": "hmac-5",
+      "keyUtf8": "密钥",
+      "messageUtf8": "消息",
+      "sha256": "51785c6051c3d60392c441ada800662e64a027761ff96d71237c51da0eb25020",
+      "sha384": "ed83894c70c9aa6b14eeba35aa0bd0f2b93213ea7891f12025639af7c88e5fdb94e8ddafe4a0cb7e93482af7f4df57e8",
+      "sha512": "34c4bb9a1a492ec88544c02a539096fdec17db7ed10c32540a0bd78c3fc2c9af29c0f0ef9846b9018cd1090ef22d775357b80c6a0b058706f84a0d4c95eacd7c"
+    }
+  ]
+}
