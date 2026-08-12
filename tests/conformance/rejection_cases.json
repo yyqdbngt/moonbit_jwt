@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "wrong-secret",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyIn0.KqYI5JeMgIboloIUSO-iT502b3ZVaheYepjX1Q4bJC4",
+      "secretUtf8": "different-secret-0123456789012",
+      "errorContains": "invalid signature"
+    },
+    {
+      "id": "tampered-signature",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyIn0.KqYI5JeMgIboloIUSO-iT502b3ZVaheYepjX1Q4bJCA",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "invalid signature"
+    },
+    {
+      "id": "alg-none",
+      "token": "eyJhbGciOiJub25lIn0.e30.",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "invalid algorithm"
+    },
+    {
+      "id": "critical-extension",
+      "token": "eyJhbGciOiJIUzI1NiIsImNyaXQiOlsieCJdLCJ4Ijp0cnVlfQ.e30.FfbT87tv617yCx4QB1vR9byOBfc36Ddl2D3YCVPfl2Y",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "critical"
+    },
+    {
+      "id": "unencoded-payload",
+      "token": "eyJhbGciOiJIUzI1NiIsImI2NCI6ZmFsc2V9.e30.HwBAPTyGrQkFNfvuL1Bd_43dEPElssYtvbzpBEx-d4s",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "unencoded"
+    },
+    {
+      "id": "missing-algorithm",
+      "token": "eyJ0eXAiOiJKV1QifQ.e30.cqsjDZV82qj4eR1RY9aLHen2R0sHPG5L4fjKil2YDg0",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "alg field is required"
+    },
+    {
+      "id": "two-segments",
+      "token": "aaa.bbb",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "exactly 3 segments"
+    },
+    {
+      "id": "empty-header",
+      "token": ".bbb.ccc",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "header segment"
+    },
+    {
+      "id": "empty-claims",
+      "token": "aaa..ccc",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "claims segment"
+    },
+    {
+      "id": "padded-signature",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyIn0.KqYI5JeMgIboloIUSO-iT502b3ZVaheYepjX1Q4bJC4=",
+      "secretUtf8": "rejection-secret-012345678901234",
+      "errorContains": "invalid signature"
+    }
+  ]
+}
