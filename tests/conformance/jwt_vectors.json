@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "serialization": "UTF-8 JSON strings are signed exactly as stored",
+  "cases": [
+    {
+      "id": "hs256-basic",
+      "algorithm": "HS256",
+      "headerJson": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+      "claimsJson": "{\"sub\":\"user-1\",\"iat\":1700000000}",
+      "secretUtf8": "01234567890123456789012345678901",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTEiLCJpYXQiOjE3MDAwMDAwMDB9.hqF6YH8CDoX6FrfJEQQkjOqZrYN01tC3a37ueGmgVRM"
+    },
+    {
+      "id": "hs384-basic",
+      "algorithm": "HS384",
+      "headerJson": "{\"alg\":\"HS384\",\"typ\":\"JWT\"}",
+      "claimsJson": "{\"iss\":\"issuer\",\"aud\":\"api\",\"exp\":2000000000}",
+      "secretUtf8": "012345678901234567890123456789012345678901234567",
+      "token": "eyJhbGciOiJIUzM4NCIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJpc3N1ZXIiLCJhdWQiOiJhcGkiLCJleHAiOjIwMDAwMDAwMDB9.IoETtV_faP_-mgIR38PcRaMYx7iOZ5ysgZevQicY36OWGf6MdHSkyaeTOyR82cD_"
+    },
+    {
+      "id": "hs512-basic",
+      "algorithm": "HS512",
+      "headerJson": "{\"alg\":\"HS512\",\"typ\":\"JWT\"}",
+      "claimsJson": "{\"roles\":[\"admin\",\"reader\"],\"active\":true}",
+      "secretUtf8": "0123456789012345678901234567890123456789012345678901234567890123",
+      "token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJyb2xlcyI6WyJhZG1pbiIsInJlYWRlciJdLCJhY3RpdmUiOnRydWV9.VX4yLuU6k4E4VaYQO5k250XlvVRTsV2XKNlMW9VFJEwkOxA-AcIVTe5uXar-OxU9O0ZwzuDsXtS_HJ2D3QQ7kQ"
+    },
+    {
+      "id": "key-id",
+      "algorithm": "HS256",
+      "headerJson": "{\"alg\":\"HS256\",\"typ\":\"JWT\",\"kid\":\"rotation-2026\"}",
+      "claimsJson": "{\"sub\":\"keyed\"}",
+      "secretUtf8": "keyed-secret-0123456789012345678",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJvdGF0aW9uLTIwMjYifQ.eyJzdWIiOiJrZXllZCJ9.aTiDrst4XaBIi8uY2CrOXWwKbzkqGq51ytH_Erpj4So"
+    },
+    {
+      "id": "unicode",
+      "algorithm": "HS256",
+      "headerJson": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+      "claimsJson": "{\"name\":\"月亮 🌙\",\"scope\":\"读 写\"}",
+      "secretUtf8": "unicode-secret-012345678901234567",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoi5pyI5LquIPCfjJkiLCJzY29wZSI6IuivuyDlhpkifQ.XRgom_wPjiF8PwBoze5zXUzau6BgfKJHfQF44yGtURM"
+    },
+    {
+      "id": "audience-array",
+      "algorithm": "HS384",
+      "headerJson": "{\"alg\":\"HS384\",\"typ\":\"JWT\"}",
+      "claimsJson": "{\"aud\":[\"api\",\"billing\"],\"sub\":\"user\"}",
+      "secretUtf8": "audience-secret-012345678901234567890123456",
+      "token": "eyJhbGciOiJIUzM4NCIsInR5cCI6IkpXVCJ9.eyJhdWQiOlsiYXBpIiwiYmlsbGluZyJdLCJzdWIiOiJ1c2VyIn0.W6oX1i-y12onTpR2ExnHE4jwzO1fHb1RC0sbSoYq7yZ-E_K8dmdA1Dw7ZUTiFM83"
+    },
+    {
+      "id": "empty-claims",
+      "algorithm": "HS512",
+      "headerJson": "{\"alg\":\"HS512\",\"typ\":\"JWT\"}",
+      "claimsJson": "{}",
+      "secretUtf8": "empty-claims-secret-01234567890123456789012345678901234567890123",
+      "token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.e30.JPL5307SHoslcOGo9Z4Ttl1jf2vCnmatmF1ASFjAe5uEA0CAm8MICGYuMQ281ffDuO4f_2lgG2SVVisKT_q9Kw"
+    },
+    {
+      "id": "custom-type",
+      "algorithm": "HS256",
+      "headerJson": "{\"alg\":\"HS256\",\"typ\":\"at+jwt\"}",
+      "claimsJson": "{\"client_id\":\"app\"}",
+      "secretUtf8": "custom-type-secret-0123456789012345",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6ImF0K2p3dCJ9.eyJjbGllbnRfaWQiOiJhcHAifQ.In3n3tUqAgi71SfB6OjwEdPTeRTaaQu2htuu4laQ7eQ"
+    },
+    {
+      "id": "negative-date",
+      "algorithm": "HS256",
+      "headerJson": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+      "claimsJson": "{\"iat\":-1,\"nbf\":-1,\"exp\":1}",
+      "secretUtf8": "negative-date-secret-012345678901",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOi0xLCJuYmYiOi0xLCJleHAiOjF9.DuO8tMrZpeiawaBUPQGo8kpMgCsT110vVVKOArwfkMM"
+    }
+  ]
+}
