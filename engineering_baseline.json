@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "referenceProject": "123123213weqw/moon_proto",
+  "authorIdentity": "yy <300715189+yyqdbngt@users.noreply.github.com>",
+  "thresholds": {
+    "commits": 95,
+    "trackedFiles": 65,
+    "moonbitNonblankLines": 4200,
+    "pythonNonblankLines": 800,
+    "documentationFiles": 12,
+    "documentationNonblankLines": 1500,
+    "moonbitTests": 200,
+    "jwtVectors": 9,
+    "rejectionCases": 10,
+    "cryptoChecks": 42
+  }
+}
