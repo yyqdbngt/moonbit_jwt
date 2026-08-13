@@ -24,6 +24,7 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JWT_VECTORS = ROOT / "tests" / "conformance" / "jwt_vectors.json"
 CRYPTO_VECTORS = ROOT / "tests" / "conformance" / "crypto_vectors.json"
+REJECTION_CASES = ROOT / "tests" / "conformance" / "rejection_cases.json"
 JSON = Any
 ALGORITHMS: dict[str, Any] = {
     "HS256": hashlib.sha256,
@@ -229,6 +230,28 @@ def validate_crypto_vectors(path: pathlib.Path = CRYPTO_VECTORS) -> int:
     return checked
 
 
+def load_rejection_cases(path: pathlib.Path = REJECTION_CASES) -> list[Mapping[str, str]]:
+    document = load_json(path)
+    raw_cases = document.get("cases")
+    if not isinstance(raw_cases, list) or not raw_cases:
+        raise ConformanceError("rejection corpus requires cases")
+    cases: list[Mapping[str, str]] = []
+    seen: set[str] = set()
+    for index, raw_value in enumerate(raw_cases):
+        raw = require_object(raw_value, f"rejection cases[{index}]")
+        case = {
+            "id": require_string(raw.get("id"), "id"),
+            "token": require_string(raw.get("token"), "token"),
+            "secret": require_string(raw.get("secretUtf8"), "secretUtf8"),
+            "error": require_string(raw.get("errorContains"), "errorContains"),
+        }
+        if case["id"] in seen:
+            raise ConformanceError(f"duplicate rejection case id: {case['id']}")
+        seen.add(case["id"])
+        cases.append(case)
+    return cases
+
+
 def run_cli(command: Sequence[str], arguments: Sequence[str], timeout: float) -> str:
     completed = subprocess.run(
         [*command, *arguments],
@@ -284,6 +307,37 @@ def run_black_box(vectors: Sequence[JwtVector], command: Sequence[str], timeout:
     return results
 
 
+def run_rejections(
+    cases: Sequence[Mapping[str, str]], command: Sequence[str], timeout: float
+) -> list[Result]:
+    results: list[Result] = []
+    for case in cases:
+        started = time.perf_counter()
+        error: str | None = None
+        try:
+            output = run_cli(command, ["verify", case["token"], case["secret"]], timeout)
+            value = json.loads(output)
+            if not isinstance(value, dict) or value.get("ok") is not False:
+                raise ConformanceError(f"hostile token was accepted: {value}")
+            detail = value.get("error")
+            if not isinstance(detail, str) or case["error"] not in detail:
+                raise ConformanceError(
+                    f"expected error containing {case['error']!r}, got {detail!r}"
+                )
+        except (ConformanceError, json.JSONDecodeError, subprocess.TimeoutExpired) as exc:
+            error = str(exc)
+        results.append(
+            Result(
+                case["id"],
+                "reject",
+                error is None,
+                (time.perf_counter() - started) * 1000,
+                error,
+            )
+        )
+    return results
+
+
 def write_report(path: pathlib.Path, results: Sequence[Result], crypto_checks: int) -> None:
     passed = sum(result.passed for result in results)
     document = {
@@ -312,11 +366,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         crypto_checks = validate_crypto_vectors()
         vectors = load_jwt_vectors()
+        rejection_cases = load_rejection_cases()
     except ConformanceError as exc:
         print(f"conformance error: {exc}", file=sys.stderr)
         return 2
     if args.action == "validate":
-        print(f"validated {crypto_checks} crypto checks and {len(vectors)} JWT vectors")
+        print(
+            f"validated {crypto_checks} crypto checks, {len(vectors)} JWT vectors, "
+            f"and {len(rejection_cases)} rejection cases"
+        )
         return 0
     command = args.command
     if command and command[0] == "--":
@@ -325,6 +383,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("run requires a CLI command after --", file=sys.stderr)
         return 2
     results = run_black_box(vectors, command, args.timeout)
+    results.extend(run_rejections(rejection_cases, command, args.timeout))
     for result in results:
         mark = "PASS" if result.passed else "FAIL"
         suffix = "" if result.error is None else f" — {result.error}"
