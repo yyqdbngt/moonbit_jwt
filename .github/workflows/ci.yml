@@ -2,31 +2,46 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  moonbit:
+  quality:
+    name: Release gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install MoonBit toolchain
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - name: Show MoonBit version
-        run: moon version
       - name: Update MoonBit registry index
         run: moon update
-      - name: Format check
-        run: moon fmt --check
-      - name: Public interface check
+      - name: Run release gate
+        run: ./scripts/release_gate.sh
+      - name: Capture engineering evidence
+        if: always()
         run: |
-          moon info
-          git diff --exit-code -- pkg.generated.mbti
-      - name: Check
-        run: moon check --deny-warn
-      - name: Test
-        run: moon test --deny-warn
-      - name: Test all targets
-        run: moon test --target all
+          mkdir -p artifacts
+          python3 scripts/project_audit.py --format json --files --output artifacts/engineering-evidence.json
+          python3 scripts/project_audit.py --format markdown --output artifacts/engineering-evidence.md
+      - name: Upload engineering evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engineering-evidence
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
