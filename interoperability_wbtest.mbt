@@ -12,7 +12,7 @@ fn interop_claims(algorithm : Algorithm) -> String {
 }
 
 ///|
-fn assert_interop_roundtrip(algorithm : Algorithm) -> Unit {
+fn interop_roundtrip_valid(algorithm : Algorithm) -> Bool {
   let token = interop_claims(algorithm)
   let options = ValidationOptions::new(1700000100)
     |> ValidationOptions::with_algorithm(algorithm)
@@ -21,18 +21,27 @@ fn assert_interop_roundtrip(algorithm : Algorithm) -> Unit {
     |> ValidationOptions::with_subject("user-123")
     |> ValidationOptions::require_expiration()
     |> ValidationOptions::require_issued_at()
-  match validate(token, @utf8.encode("interoperability-secret-32-bytes"), options) {
-    Ok(_) => ()
-    Err(error) => fail("interop validation failed: " + error.message())
+  match
+    validate(token, @utf8.encode("interoperability-secret-32-bytes"), options) {
+    Ok(_) => true
+    Err(_) => false
   }
 }
 
 ///|
-test "interop roundtrip HS256" { assert_interop_roundtrip(HS256) }
+test "interop roundtrip HS256" {
+  assert_true(interop_roundtrip_valid(HS256))
+}
+
 ///|
-test "interop roundtrip HS384" { assert_interop_roundtrip(HS384) }
+test "interop roundtrip HS384" {
+  assert_true(interop_roundtrip_valid(HS384))
+}
+
 ///|
-test "interop roundtrip HS512" { assert_interop_roundtrip(HS512) }
+test "interop roundtrip HS512" {
+  assert_true(interop_roundtrip_valid(HS512))
+}
 
 ///|
 test "interop tokens expose three nonempty segments" {
@@ -53,14 +62,20 @@ test "interop tokens expose three nonempty segments" {
 test "interop decode retains registered claims" {
   let token = interop_claims(HS256)
   match decode(token) {
-    Ok(decoded) => {
-      match decoded.issuer() { Some(value) => assert_true(value == "https://issuer.example"); None => fail("issuer missing") }
-      match decoded.subject() { Some(value) => assert_true(value == "user-123"); None => fail("subject missing") }
-      match decoded.jwt_id() { Some(value) => assert_true(value == "id-001"); None => fail("jti missing") }
-      match decoded.expires_at() { Some(value) => assert_true(value == 1700003600); None => fail("exp missing") }
-      match decoded.issued_at() { Some(value) => assert_true(value == 1700000000); None => fail("iat missing") }
-      match decoded.not_before() { Some(value) => assert_true(value == 1700000000); None => fail("nbf missing") }
-    }
+    Ok(decoded) =>
+      match decoded.registered_claims() {
+        Ok(registered) => {
+          assert_true(registered.issuer == Some("https://issuer.example"))
+          assert_true(registered.subject == Some("user-123"))
+          assert_true(registered.jwt_id == Some("id-001"))
+          assert_true(registered.expires_at == Some(1700003600))
+          assert_true(registered.issued_at == Some(1700000000))
+          assert_true(registered.not_before == Some(1700000000))
+          assert_true(registered.has_audience("api"))
+          assert_true(registered.has_audience("mobile"))
+        }
+        Err(_) => fail("registered claim parse failed")
+      }
     Err(error) => fail("decode failed: " + error.message())
   }
 }
@@ -73,10 +88,11 @@ test "interop key identifiers remain protected" {
     |> TokenBuilder::expires_at(1900000000)
     |> TokenBuilder::sign(@utf8.encode("interoperability-secret-32-bytes"))
   match decode(token) {
-    Ok(decoded) => match decoded.key_id() {
-      Some(value) => assert_true(value == "rotation-2026-08")
-      None => fail("kid missing")
-    }
+    Ok(decoded) =>
+      match decoded.key_id() {
+        Some(value) => assert_true(value == "rotation-2026-08")
+        None => fail("kid missing")
+      }
     Err(_) => fail("decode failed")
   }
 }
