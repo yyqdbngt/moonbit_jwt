@@ -1,0 +1,54 @@
+name: Feature request
+description: Propose a focused API, interoperability, or tooling improvement
+title: "feat: "
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe the use case without prescribing an implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Token construction
+        - Decoding or compact format
+        - Verification or algorithms
+        - Claim validation
+        - Key rotation
+        - CLI and tooling
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and misuse considerations
+      description: Explain new trust inputs, key types, or failure modes.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and alternatives
+      description: Include relevant standards and existing workarounds.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing proposals.
+          required: true
+        - label: I can contribute tests or independent vectors where applicable.
+        - label: I understand the project may prefer a narrow auditable surface.
+          required: true
