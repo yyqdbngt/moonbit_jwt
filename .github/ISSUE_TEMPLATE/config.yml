@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/yyqdbngt/moonbit_jwt/security
+    about: Use private reporting for suspected unpatched vulnerabilities.
+  - name: Development and testing guide
+    url: https://github.com/yyqdbngt/moonbit_jwt/blob/main/docs/DEVELOPMENT.md
+    about: Review setup, verification, and contribution workflow before filing.
