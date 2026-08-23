@@ -1,0 +1,6 @@
+import {
+  "yyqdbngt/moonbit_jwt" @jwt,
+  "moonbitlang/core/encoding/utf8",
+}
+
+pkgtype(kind: "executable")
