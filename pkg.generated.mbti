@@ -8,6 +8,8 @@ import {
 // Values
 pub fn base64url_decode(String) -> Bytes?
 
+pub fn base64url_decode_str(String) -> String?
+
 pub fn base64url_encode(Bytes) -> String
 
 pub fn base64url_encode_str(String) -> String
@@ -26,6 +28,8 @@ pub let claim_nbf : String
 
 pub let claim_sub : String
 
+pub fn constant_time_equal(Bytes, Bytes) -> Bool
+
 pub fn decode(String) -> Result[DecodedToken, JwtError]
 
 pub fn decode_claims(String) -> Result[Json, JwtError]
@@ -37,6 +41,8 @@ pub fn hmac_sha384(Bytes, Bytes) -> Bytes
 pub fn hmac_sha512(Bytes, Bytes) -> Bytes
 
 pub fn is_expired(String, Int, Int) -> Bool
+
+pub fn secret_has_minimum_length(Bytes, Int) -> Bool
 
 pub fn sha256(Bytes) -> Bytes
 
@@ -52,11 +58,15 @@ pub fn sha512_hex(String) -> String
 
 pub fn sign(Algorithm, String, String, Bytes) -> String
 
+pub fn sign_claims(JwtHeader, ClaimsBuilder, Bytes) -> String
+
 pub fn sign_hs256(JwtHeader, String, Bytes) -> String
 
 pub fn sign_hs384(JwtHeader, String, Bytes) -> String
 
 pub fn sign_hs512(JwtHeader, String, Bytes) -> String
+
+pub fn sign_json(JwtHeader, Json, Bytes) -> Result[String, JwtError]
 
 pub fn sign_with_alg(Algorithm, String, String, Bytes) -> String
 
@@ -64,9 +74,13 @@ pub fn validate(String, Bytes, ValidationOptions) -> Result[Json, JwtError]
 
 pub fn validate_with_expiry(String, Bytes, Int) -> Result[Json, JwtError]
 
+pub fn validate_with_key_set(String, KeySet, ValidationOptions) -> Result[Json, JwtError]
+
 pub fn verify(String, Bytes) -> Result[Unit, JwtError]
 
 pub fn verify_with_alg(String, Bytes) -> Result[Algorithm, JwtError]
+
+pub fn verify_with_key_set(String, KeySet) -> Result[DecodedToken, JwtError]
 
 // Errors
 
@@ -76,12 +90,14 @@ pub(all) enum Algorithm {
   HS384
   HS512
 } derive(Eq, @debug.Debug)
+pub fn Algorithm::from_str(String) -> Result[Self, JwtError]
 pub fn Algorithm::to_str(Self) -> String
 
 pub(all) struct ClaimsBuilder {
   mut claims : Map[String, Json]
 }
 pub fn ClaimsBuilder::audience(Self, String) -> Self
+pub fn ClaimsBuilder::audiences(Self, Array[String]) -> Self
 pub fn ClaimsBuilder::contains(Self, String) -> Bool
 pub fn ClaimsBuilder::expires_at(Self, Int) -> Self
 pub fn ClaimsBuilder::get(Self, String) -> Json?
@@ -95,6 +111,7 @@ pub fn ClaimsBuilder::set(Self, String, Json) -> Self
 pub fn ClaimsBuilder::set_bool(Self, String, Bool) -> Self
 pub fn ClaimsBuilder::set_int(Self, String, Int) -> Self
 pub fn ClaimsBuilder::set_string(Self, String, String) -> Self
+pub fn ClaimsBuilder::set_strings(Self, String, Array[String]) -> Self
 pub fn ClaimsBuilder::subject(Self, String) -> Self
 pub fn ClaimsBuilder::to_json(Self) -> Json
 pub fn ClaimsBuilder::to_json_string(Self) -> String
@@ -108,9 +125,12 @@ pub(all) struct DecodedToken {
   raw_signature : String
 }
 pub fn DecodedToken::algorithm(Self) -> Result[Algorithm, JwtError]
+pub fn DecodedToken::get_bool_claim(Self, String) -> Bool?
+pub fn DecodedToken::get_claim(Self, String) -> Json?
 pub fn DecodedToken::get_numeric_claim(Self, String) -> Int?
 pub fn DecodedToken::get_string_claim(Self, String) -> String?
 pub fn DecodedToken::key_id(Self) -> String?
+pub fn DecodedToken::registered_claims(Self) -> Result[RegisteredClaims, JwtError]
 pub fn DecodedToken::token_type(Self) -> String?
 
 pub(all) enum JwtError {
@@ -120,16 +140,51 @@ pub(all) enum JwtError {
   InvalidHeader(String)
   InvalidClaims(String)
   TokenExpired
+  TokenNotYetValid
+  TokenIssuedInFuture
+  MissingClaim(String)
+  InvalidClaimType(String)
 } derive(Eq, @debug.Debug)
+pub fn JwtError::message(Self) -> String
 
 pub(all) struct JwtHeader {
   mut alg : Algorithm
-  typ : String
-  kid : String?
+  mut typ : String
+  mut kid : String?
 } derive(Eq, @debug.Debug)
+pub fn JwtHeader::algorithm(Self) -> Algorithm
 pub fn JwtHeader::hs256() -> Self
 pub fn JwtHeader::hs384() -> Self
 pub fn JwtHeader::hs512() -> Self
+pub fn JwtHeader::key_id(Self) -> String?
+pub fn JwtHeader::new(Algorithm) -> Self
+pub fn JwtHeader::token_type(Self) -> String
+pub fn JwtHeader::with_key_id(Self, String) -> Self
+pub fn JwtHeader::with_type(Self, String) -> Self
+
+pub(all) struct KeySet {
+  mut keys : Map[String, SigningKey]
+}
+pub fn KeySet::add(Self, SigningKey) -> Self
+pub fn KeySet::contains(Self, String) -> Bool
+pub fn KeySet::get(Self, String) -> SigningKey?
+pub fn KeySet::new() -> Self
+pub fn KeySet::remove(Self, String) -> Self
+
+pub(all) struct RegisteredClaims {
+  issuer : String?
+  subject : String?
+  audiences : Array[String]
+  expires_at : Int?
+  not_before : Int?
+  issued_at : Int?
+  jwt_id : String?
+} derive(Eq, @debug.Debug)
+pub fn RegisteredClaims::from_json(Json) -> Result[Self, JwtError]
+pub fn RegisteredClaims::has_audience(Self, String) -> Bool
+pub fn RegisteredClaims::is_expired_at(Self, Int, Int) -> Bool
+pub fn RegisteredClaims::is_not_yet_valid_at(Self, Int, Int) -> Bool
+pub fn RegisteredClaims::new() -> Self
 
 pub(all) struct Sha256 {
   mut h : Array[UInt]
@@ -156,21 +211,67 @@ pub fn Sha512::finalize(Self) -> Bytes
 pub fn Sha512::new() -> Self
 pub fn Sha512::write(Self, Bytes) -> Unit
 
+pub(all) struct SigningKey {
+  key_id : String
+  secret : Bytes
+  algorithm : Algorithm?
+} derive(Eq, @debug.Debug)
+pub fn SigningKey::new(String, Bytes) -> Self
+pub fn SigningKey::with_algorithm(Self, Algorithm) -> Self
+
+pub(all) struct TokenBuilder {
+  header : JwtHeader
+  claims : ClaimsBuilder
+}
+pub fn TokenBuilder::audience(Self, String) -> Self
+pub fn TokenBuilder::audiences(Self, Array[String]) -> Self
+pub fn TokenBuilder::claim(Self, String, Json) -> Self
+pub fn TokenBuilder::claims_json(Self) -> Json
+pub fn TokenBuilder::expires_at(Self, Int) -> Self
+pub fn TokenBuilder::header(Self) -> JwtHeader
+pub fn TokenBuilder::issued_at(Self, Int) -> Self
+pub fn TokenBuilder::issuer(Self, String) -> Self
+pub fn TokenBuilder::jwt_id(Self, String) -> Self
+pub fn TokenBuilder::key_id(Self, String) -> Self
+pub fn TokenBuilder::new(Algorithm) -> Self
+pub fn TokenBuilder::not_before(Self, Int) -> Self
+pub fn TokenBuilder::sign(Self, Bytes) -> String
+pub fn TokenBuilder::subject(Self, String) -> Self
+
+pub(all) struct TokenSegments {
+  header : String
+  claims : String
+  signature : String
+} derive(Eq, @debug.Debug)
+pub fn TokenSegments::parse(String) -> Result[Self, JwtError]
+pub fn TokenSegments::signature_bytes(Self) -> Result[Bytes, JwtError]
+pub fn TokenSegments::signing_input(Self) -> String
+
 pub(all) struct ValidationOptions {
   mut expected_issuer : String?
   mut expected_audience : String?
   mut expected_subject : String?
   mut expected_algorithm : Algorithm?
+  mut require_expiration : Bool
+  mut require_issued_at : Bool
+  mut max_age : Int?
+  mut max_token_length : Int
+  mut minimum_secret_length : Int
   mut now_time : Int
   mut leeway : Int
 }
 pub fn ValidationOptions::new(Int) -> Self
+pub fn ValidationOptions::require_expiration(Self) -> Self
+pub fn ValidationOptions::require_issued_at(Self) -> Self
 pub fn ValidationOptions::with_algorithm(Self, Algorithm) -> Self
 pub fn ValidationOptions::with_audience(Self, String) -> Self
 pub fn ValidationOptions::with_issuer(Self, String) -> Self
 pub fn ValidationOptions::with_leeway(Self, Int) -> Self
+pub fn ValidationOptions::with_max_age(Self, Int) -> Self
+pub fn ValidationOptions::with_minimum_secret_length(Self, Int) -> Self
+pub fn ValidationOptions::with_subject(Self, String) -> Self
+pub fn ValidationOptions::with_token_length_limit(Self, Int) -> Self
 
 // Type aliases
 
 // Traits
-
