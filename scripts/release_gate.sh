@@ -45,7 +45,7 @@ python3 -m unittest discover -s tests/python -p 'test_*.py' -v
 
 phase "independent conformance fixtures"
 python3 scripts/jwt_conformance.py validate
-python3 scripts/jwt_conformance.py run
+python3 scripts/jwt_conformance.py run -- moon run cmd/jwt-cli --target native --
 
 phase "native CLI black-box smoke"
 bash scripts/jwt_cli_smoke.sh
