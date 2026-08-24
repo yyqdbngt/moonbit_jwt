@@ -39,7 +39,7 @@ jobs:
           python3 scripts/project_audit.py --format markdown --output artifacts/engineering-evidence.md
       - name: Upload engineering evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: engineering-evidence
           path: artifacts/
